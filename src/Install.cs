@@ -17,9 +17,12 @@ namespace Forge {
             @".focusforge\current.json",
             @".focusforge\installed.sha256"
         };
-        internal const string Name="Focus Forge - Creator of Various Paths";
+        internal const string Name="Focus Forge - AI Focus Tree Generator";
         const string Basename="Focus_Forge";
         const string DescriptorName=Basename+".mod";
+        static readonly string[] SupportedNames={
+            Name, "Focus Forge", Basename, "Focus Forge - Creator of Various Paths"
+        };
         const StringComparison IC=StringComparison.OrdinalIgnoreCase;
 
         public static string Descriptor { get {
@@ -117,8 +120,8 @@ namespace Forge {
         }
         static string ModName(string text){
             string name=Value(text,"name");
-            if(name!=Name && name!="Focus Forge" && name!=Basename)
-                throw new IOException(Lang.T("В дескрипторе должно быть имя Focus Forge, Focus_Forge или ","The descriptor name must be Focus Forge, Focus_Forge or ")+Name+".");
+            if(!SupportedNames.Contains(name,StringComparer.Ordinal))
+                throw new IOException(Lang.T("Допустимые имена мода - ","Supported mod names - ")+string.Join(", ",SupportedNames)+".");
             return name;
         }
         internal static string ResolveFolder(string launcher,out string label){

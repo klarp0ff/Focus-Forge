@@ -40,7 +40,9 @@ namespace Forge {
             Reject(resolve,"missing launcher descriptor");
             Write(outer,Entry(Install.Name,external));
             Reject(resolve,"missing inner descriptor");
-            foreach(var name in new[]{Install.Name,"Focus Forge","Focus_Forge"}){
+            const string generator="Focus Forge - AI Focus Tree Generator";
+            const string legacy="Focus Forge - Creator of Various Paths";
+            foreach(var name in new[]{generator,legacy,"Focus Forge","Focus_Forge"}){
                 Write(inner,Entry(name));
                 foreach(string path in new[]{external,external.Replace('\\','/')+"/"}){
                     Write(outer,Entry(name,path));
@@ -50,6 +52,16 @@ namespace Forge {
                 Write(outer,Entry(name,"mod/Focus_Forge"));
                 Check(Install.ResolveFolder(outer,out label)==nested&&label==name,"relative "+name);
             }
+            Write(inner,Entry(generator));
+            Write(outer,Entry(legacy,external));
+            Reject(resolve,"different valid names in the two descriptors");
+            Write(outer,Entry(generator,external));
+            Write(inner,Entry(generator)+"remote_file_id=\"42\"\n");
+            Reject(resolve,"published generator mod");
+            string otherName=generator+" Extra";
+            Write(outer,Entry(otherName,external));
+            Write(inner,Entry(otherName));
+            Reject(resolve,"generator name must match exactly");
             const string shortName="Focus Forge";
             string valid=Entry(shortName,external);
             Write(inner,Entry(shortName));
