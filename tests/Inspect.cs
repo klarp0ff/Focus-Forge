@@ -9,22 +9,6 @@ namespace Forge{
     public class Inspect{
         static string root=AppDomain.CurrentDomain.BaseDirectory;
         static T Get<T>(ForgeWindow form,string field){return (T)typeof(ForgeWindow).GetField(field,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(form);}
-        static void IconFile(){
-            using(var s=new FileStream(Path.Combine(root,"logo.ico"),FileMode.Create))
-            using(var bw=new BinaryWriter(s)){
-                bw.Write((short)0);bw.Write((short)1);bw.Write((short)5);
-                long offset=6+16*5, index=6;
-                foreach(int size in new[]{16,32,48,128,256}){
-                    using(var im=new Bitmap(size,size))
-                    using(var g=Graphics.FromImage(im))
-                    using(var ms=new MemoryStream()){
-                        g.Clear(Theme.Bg);Theme.Logo(g,size*0.04f,size*0.04f,size*0.92f);im.Save(ms,ImageFormat.Png);
-                        byte[] b=ms.ToArray();s.Position=index;bw.Write((byte)size);bw.Write((byte)size);bw.Write((ushort)0);bw.Write((short)1);bw.Write((short)32);bw.Write(b.Length);bw.Write((int)offset);index+=16;
-                        s.Position=offset;bw.Write(b);offset+=b.Length;
-                    }
-                }
-            }
-        }
         static void Snap(Form f,string name){
             f.CreateControl();
             f.PerformLayout();Application.DoEvents();
@@ -250,11 +234,16 @@ namespace Forge{
         [STAThread] public static void Main(){
             try{
                 Lang.Test(false);
-                Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);IconFile();
+                Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
                 Console.WriteLine("Country count = "+Countries.All.Count+"; "+Countries.Context("SOV"));
                 InfluenceTests.Dialog();
                 ConflictDialogs();
                 using(var f=new ForgeWindow(false)){
+                    using(var dialog=new PaintedDialog())
+                    using(var prices=new PriceDialog(new Billing(),0,Ai.Models[0])){
+                        if(f.Icon==null || !Object.ReferenceEquals(f.Icon,dialog.Icon) || !Object.ReferenceEquals(f.Icon,prices.Icon))
+                            throw new Exception("Inconsistent application icon");
+                    }
                     Invisible(f);
                     CountrySearchTests.Run(Get<CountrySearch>(f,"country"));
                     Snap(f,"empty");

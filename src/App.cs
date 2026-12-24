@@ -15,7 +15,11 @@ using System.Collections.Generic;
 [assembly:AssemblyDescription("Редактор национальных фокусов для Hearts of Iron IV")]
 [assembly:AssemblyVersion("0.5.2.0")]
 namespace Forge {
-    internal class ForgeWindow:Form{
+    internal class ForgeForm:Form{
+        static readonly Icon AppIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        protected ForgeForm(){Icon=AppIcon;}
+    }
+    internal class ForgeWindow:ForgeForm{
         readonly MetalPanel side=new MetalPanel(),head=new MetalPanel(),info=new MetalPanel();
         readonly Panel viewport=new TreeViewport(),sections=new Panel();
         readonly Board board=new Board();
@@ -58,7 +62,6 @@ namespace Forge {
             MinimumSize=new Size(1140,700);StartPosition=FormStartPosition.CenterScreen;
             var work=Screen.PrimaryScreen.WorkingArea;
             ClientSize=new Size(Math.Min(1420,work.Width-45),Math.Min(896,work.Height-60));
-            Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Controls.AddRange(new Control[]{side,head,viewport,info});
             viewport.AutoScroll=true;viewport.Controls.Add(board);
             board.Pick=Pick;board.Edit=EditNode;
@@ -696,7 +699,7 @@ namespace Forge {
                 }}
         }
     }
-    internal class PaintedDialog:Form{protected override void OnPaintBackground(PaintEventArgs e){Skin.Window(e.Graphics,ClientRectangle);}}
+    internal class PaintedDialog:ForgeForm{protected override void OnPaintBackground(PaintEventArgs e){Skin.Window(e.Graphics,ClientRectangle);}}
     internal class PathDialog:PaintedDialog{
         public PathDialog(Plan p){
             Text=Lang.T("Параметры пути   /   ","Path settings   /   ")+Lang.Country(p.Tag);

@@ -165,7 +165,7 @@ namespace Forge {
             return decimal.TryParse(text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out d)&&d>=0&&d<=1000000m;
         }
     }
-    internal class PriceDialog:Form{
+    internal class PriceDialog:ForgeForm{
         public PriceDialog(Billing bill,int service,string model){
             Text=Lang.T("Тарифы и расходы","Pricing and session costs");ClientSize=new Size(550,469);AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.FixedDialog;
             StartPosition=FormStartPosition.CenterParent;MinimizeBox=MaximizeBox=false;Font=Theme.F(14);ForeColor=Theme.Ink;BackColor=Theme.Panel;
